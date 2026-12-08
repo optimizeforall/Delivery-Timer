@@ -28,7 +28,7 @@ A phone-first timer for tracking delivery stops, pace, and whether you are on tr
 - **Best** — fastest counted stop this session
 - **Recent** — pace from your last N counted stops (7 by default; change this in Settings)
 - **Est. Finish** — when you will finish at your recent pace
-- **Need** — the rate required to hit Finish by
+- **Need** — the rate required to hit Finish by. A time from midnight to 5:59 AM means the coming night. A time already missed earlier today shows PAST.
 
 Tap any rate (Rate, Recent, or Need) to switch between stops/hour and minutes per stop.
 

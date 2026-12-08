@@ -80,11 +80,15 @@ const DEFAULT_SKIP_HOLD_MS = 850;
 const MIN_SKIP_HOLD_MS = 400;
 const MAX_SKIP_HOLD_MS = 2500;
 const SKIP_HOLD_STEP_MS = 50;
-const APP_VERSION = 18;
+const APP_VERSION = 19;
 const SEEN_VERSION_KEY = 'deliveryTimerSeenVersion';
 const MAX_DELIVERY_NUMBER = 9999;
+// Clock times before this hour are an overnight finish (midnight through 5:59 AM).
+const FINISH_OVERNIGHT_BEFORE_HOUR = 6;
+// A just-missed overnight goal (for example 1:00 AM when it is 3:00 AM) stays in the past.
+const FINISH_OVERNIGHT_MISS_MS = 4 * 60 * 60 * 1000;
 const WHATS_NEW = [
-    'Pace graph opens from Settings onto its own page. Time runs across, stops per hour run up, and each point is a stop. Close it and the timer is unchanged.'
+    'Finish by times from midnight to 5:59 AM count as the coming night, so Need and the status stay right when a route runs late. A finish time you already missed earlier today still shows PAST.'
 ];
 
 // DOM elements
@@ -1300,14 +1304,25 @@ function divideLoggedTime(logged, safeCount) {
     return times;
 }
 
-// Get finish time as Date object
+// Get finish time as Date object.
+// The clock time is read on the day the route started. A goal that already
+// passed that day stays in the past, so a missed 3:30 PM shows PAST. A time
+// from midnight through 5:59 AM is the coming night, unless it was missed
+// only recently (1:00 AM at 3:00 AM is still PAST).
 function getFinishTime() {
     const val = finishTimeInput.value;
     if (!val) return null;
     const [hrs, mins] = val.split(':').map(Number);
     if (isNaN(hrs) || isNaN(mins)) return null;
-    const target = new Date();
+
+    const anchorMs = (hasStarted && sessionStartTimestamp) ? sessionStartTimestamp : Date.now();
+    const target = new Date(anchorMs);
     target.setHours(hrs, mins, 0, 0);
+
+    const missedMs = anchorMs - target.getTime();
+    if (hrs < FINISH_OVERNIGHT_BEFORE_HOUR && missedMs >= FINISH_OVERNIGHT_MISS_MS) {
+        target.setDate(target.getDate() + 1);
+    }
     return target;
 }
 
