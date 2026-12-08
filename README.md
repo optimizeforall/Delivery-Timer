@@ -4,13 +4,14 @@ A phone-first timer for tracking delivery stops, pace, and whether you are on tr
 
 ## How to use
 
-1. Enter your total **Stops** and optional **Finish by** time.
+1. Enter your total **Stops**. **Finish by** starts at 3:30 PM. Tap **−15** or **+15** to move it by 15 minutes.
 2. If you already started working, tap **+ TIME** to add those minutes first.
 3. Use **+ / −** if the next tap should count as more than one stop.
 4. Tap **START**, then tap **DELIVERED** after each stop.
 
 ## Controls
 
+- **Finish by** — the clock time you want to be done, shown between **−15** (left) and **+15** (right). Each tap moves it by 15 minutes and wraps around midnight. Need and the AHEAD / ON TRACK / BEHIND / LATE badge update immediately
 - **START / DELIVERED** — start the session and log each stop
 - **Hold DELIVERED** — hold to mark a stuck stop (duration is in Settings). The stop still counts toward your remaining total, but its time is left out of Recent, Avg, Best, Rate, and Est. Finish. You get a long buzz, a red SKIPPED flash, and a harsh sound.
 - **PAUSE** — freeze the timer (in the header while running)
@@ -42,7 +43,7 @@ AHEAD / ON TRACK / BEHIND appears when both Stops and Finish by are set.
 - **Hold to skip** — turn long-press skip on or off
 - **Hold duration** — how long you must hold DELIVERED to skip (0.85s by default)
 - **Keep screen on** — keep the phone awake while the app is open (on by default; Chrome supports this, iPhone Safari may still sleep)
-- **Default finish by** — the Finish by time used when the field is empty and after Reset (3:30 PM by default)
+- **Default finish by** — the Finish by time used after Reset, and when Finish by is not set (3:30 PM by default)
 - **Simple layout** — hide extra stats; you can also tap the title
 - **Haptics** — vibration on DELIVERED, skip, undo, and other taps
 
