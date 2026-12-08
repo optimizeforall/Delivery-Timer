@@ -73,8 +73,6 @@ const HAPTICS_KEY = 'deliveryTimerHaptics';
 const DECIMAL_MODE_KEY = 'deliveryTimerDecimalMode';
 const DEFAULT_FINISH_KEY = 'deliveryTimerDefaultFinish';
 const DEFAULT_FINISH_TIME = '15:30';
-const FINISH_STEP_MINUTES = 15;
-let finishTimeValue = DEFAULT_FINISH_TIME;
 const DEFAULT_RECENT_WINDOW = 7;
 const MIN_RECENT_WINDOW = 1;
 const MAX_RECENT_WINDOW = 999;
@@ -82,11 +80,11 @@ const DEFAULT_SKIP_HOLD_MS = 850;
 const MIN_SKIP_HOLD_MS = 400;
 const MAX_SKIP_HOLD_MS = 2500;
 const SKIP_HOLD_STEP_MS = 50;
-const APP_VERSION = 19;
+const APP_VERSION = 18;
 const SEEN_VERSION_KEY = 'deliveryTimerSeenVersion';
 const MAX_DELIVERY_NUMBER = 9999;
 const WHATS_NEW = [
-    'Finish by is now −15 and +15 around the clock time. Each tap moves it by 15 minutes, and Need updates right away.'
+    'Pace graph opens from Settings onto its own page. Time runs across, stops per hour run up, and each point is a stop. Close it and the timer is unchanged.'
 ];
 
 // DOM elements
@@ -109,9 +107,7 @@ const undoBtn = $('undoBtn');
 const startBtn = $('startBtn');
 const deliveredBtn = $('deliveredBtn');
 const targetInput = $('targetInput');
-const finishMinusBtn = $('finishMinus');
-const finishPlusBtn = $('finishPlus');
-const finishTimeDisplay = $('finishTimeDisplay');
+const finishTimeInput = $('finishTimeInput');
 const remainingLabel = $('remainingLabel');
 const progressSection = $('progressSection');
 const progressFill = $('progressFill');
@@ -230,7 +226,7 @@ function saveTimerState() {
         deliveries,
         bestTime: bestTime === Infinity ? null : bestTime,
         targetStops: targetInput.value,
-        finishTime: finishTimeValue,
+        finishTime: finishTimeInput.value,
         splitCount,
         sprintDurationMs,
         sprintStartTimestamp,
@@ -296,10 +292,7 @@ function loadTimerState() {
         
         // Restore inputs
         if (state.targetStops) targetInput.value = state.targetStops;
-        if (state.finishTime) {
-            const restored = parseFinishMinutes(state.finishTime);
-            if (restored !== null) finishTimeValue = formatFinishHHMM(restored);
-        }
+        if (state.finishTime) finishTimeInput.value = state.finishTime;
         
         return true;
     } catch (e) {
@@ -1307,68 +1300,14 @@ function divideLoggedTime(logged, safeCount) {
     return times;
 }
 
-// Wall-clock finish-by time as minutes from midnight. Empty string is unset.
-function parseFinishMinutes(value) {
-    if (typeof value !== 'string') return null;
-    const match = /^(\d{1,2}):(\d{2})(?::\d{2})?$/.exec(value.trim());
-    if (!match) return null;
-    const hrs = Number(match[1]);
-    const mins = Number(match[2]);
-    if (hrs < 0 || hrs > 23 || mins < 0 || mins > 59) return null;
-    return hrs * 60 + mins;
-}
-
-function formatFinishHHMM(totalMinutes) {
-    const day = 24 * 60;
-    const normalized = ((Math.trunc(totalMinutes) % day) + day) % day;
-    const hrs = Math.floor(normalized / 60);
-    const mins = normalized % 60;
-    return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}`;
-}
-
-function formatFinishClock(value) {
-    const minutes = parseFinishMinutes(value);
-    if (minutes === null) return '';
-    const hrs24 = Math.floor(minutes / 60);
-    const mins = minutes % 60;
-    const ampm = hrs24 >= 12 ? 'PM' : 'AM';
-    let hours = hrs24 % 12;
-    if (hours === 0) hours = 12;
-    return `${hours}:${String(mins).padStart(2, '0')} ${ampm}`;
-}
-
-function renderFinishTime() {
-    if (!finishTimeDisplay) return;
-    const clock = formatFinishClock(finishTimeValue);
-    finishTimeDisplay.textContent = clock || '--:--';
-}
-
-function setFinishTime(value) {
-    const minutes = parseFinishMinutes(value);
-    finishTimeValue = minutes === null ? '' : formatFinishHHMM(minutes);
-    renderFinishTime();
-    updateDisplay();
-    if (hasStarted) saveTimerState();
-}
-
-// Unset finish-by has no clock time. The first step starts from the default, then moves.
-function shiftFinishTime(deltaMinutes) {
-    const current = parseFinishMinutes(finishTimeValue);
-    const preferred = parseFinishMinutes(defaultFinishTime);
-    const base = current !== null
-        ? current
-        : (preferred !== null ? preferred : parseFinishMinutes(DEFAULT_FINISH_TIME));
-    if (base === null) return;
-    setFinishTime(formatFinishHHMM(base + deltaMinutes));
-    haptic(10);
-}
-
-// Get finish time as a Date on today's wall clock, or null when unset.
+// Get finish time as Date object
 function getFinishTime() {
-    const minutes = parseFinishMinutes(finishTimeValue);
-    if (minutes === null) return null;
+    const val = finishTimeInput.value;
+    if (!val) return null;
+    const [hrs, mins] = val.split(':').map(Number);
+    if (isNaN(hrs) || isNaN(mins)) return null;
     const target = new Date();
-    target.setHours(Math.floor(minutes / 60), minutes % 60, 0, 0);
+    target.setHours(hrs, mins, 0, 0);
     return target;
 }
 
@@ -2361,7 +2300,7 @@ function resetAll() {
     deliveredBtn.classList.add('hidden');
     addTimeBtn.classList.remove('hidden');
     updateSprintDisplay();
-    setFinishTime(defaultFinishTime);
+    finishTimeInput.value = defaultFinishTime;
 
     perHourEl.textContent = formatRate(0);
     avgTimeEl.textContent = '--:--';
@@ -2494,7 +2433,8 @@ function setDefaultFinishTime(value) {
     applyDefaultFinishControls();
     persistPref(DEFAULT_FINISH_KEY, defaultFinishTime);
     if (!hasStarted) {
-        setFinishTime(defaultFinishTime);
+        finishTimeInput.value = defaultFinishTime;
+        updateDisplay();
     }
 }
 
@@ -2700,8 +2640,7 @@ targetInput.addEventListener('input', function() {
     updateDisplay();
     checkSprintComplete();
 });
-if (finishMinusBtn) finishMinusBtn.addEventListener('click', () => shiftFinishTime(-FINISH_STEP_MINUTES));
-if (finishPlusBtn) finishPlusBtn.addEventListener('click', () => shiftFinishTime(FINISH_STEP_MINUTES));
+finishTimeInput.addEventListener('input', updateDisplay);
 themeToggle.addEventListener('click', toggleTheme);
 const slateToggle = $('slateToggle');
 if (slateToggle) slateToggle.addEventListener('click', toggleSlate);
@@ -3027,11 +2966,9 @@ function initializeFromSavedState() {
 }
 
 function applyDefaultFinishTime() {
-    if (parseFinishMinutes(finishTimeValue) === null) {
-        const fallback = parseFinishMinutes(defaultFinishTime);
-        finishTimeValue = fallback === null ? DEFAULT_FINISH_TIME : formatFinishHHMM(fallback);
+    if (!finishTimeInput.value) {
+        finishTimeInput.value = defaultFinishTime;
     }
-    renderFinishTime();
 }
 
 // Try to restore saved state, otherwise just update display

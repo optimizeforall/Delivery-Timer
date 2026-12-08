@@ -1,4 +1,4 @@
-const CACHE = 'delivery-timer-v21';
+const CACHE = 'delivery-timer-v20';
 const ASSETS = [
     './',
     './index.html',
