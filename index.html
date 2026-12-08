@@ -134,7 +134,7 @@
                             <span class="settings-label">Default finish by</span>
                             <input type="time" class="settings-time-input" id="defaultFinishInput" value="15:30" aria-label="Default finish by time">
                         </div>
-                        <p class="settings-hint">Used after Reset, and when Finish by is not set.</p>
+                        <p class="settings-hint">Used when Finish by is empty and after Reset.</p>
                     </div>
                     <div class="settings-option">
                         <div class="settings-row settings-row-toggle">
@@ -170,14 +170,13 @@
                 <summary class="settings-help-summary">How to use</summary>
                 <p>A phone-first timer for tracking delivery stops, pace, and whether you are on track to finish on time.</p>
                 <ol>
-                    <li>Enter your total <strong>Stops</strong>. <strong>Finish by</strong> starts at 3:30 PM. Tap <strong>−15</strong> or <strong>+15</strong> to move it by 15 minutes.</li>
+                    <li>Enter your total <strong>Stops</strong> and optional <strong>Finish by</strong> time.</li>
                     <li>If you already started working, tap <strong>+ TIME</strong> to add those minutes first.</li>
                     <li>Use <strong>+ / −</strong> if the next tap should count as more than one stop.</li>
                     <li>Tap <strong>START</strong>, then tap <strong>DELIVERED</strong> after each stop.</li>
                 </ol>
                 <div class="settings-help-heading">Controls</div>
                 <ul>
-                    <li><strong>Finish by</strong> — −15 on the left and +15 on the right. Each tap moves the time by 15 minutes, and Need and the status badge update immediately</li>
                     <li><strong>START / DELIVERED</strong> — start the session and log each stop</li>
                     <li><strong>Hold DELIVERED</strong> — hold to mark a stuck stop so it does not affect Recent or Est. Finish (duration is in Settings)</li>
                     <li><strong>PAUSE</strong> — freeze the timer (in the header while running)</li>
@@ -249,14 +248,8 @@
                 <div class="sprint-time" id="sprintTime">0:00</div>
             </div>
             <div class="target-group finish-group">
-                <div class="finish-stepper" role="group" aria-labelledby="finishTimeLabel">
-                    <button type="button" class="finish-step-btn" id="finishMinus" aria-label="15 minutes earlier">−15</button>
-                    <div class="finish-time-readout">
-                        <span class="target-label" id="finishTimeLabel">Finish by:</span>
-                        <span class="finish-time-display" id="finishTimeDisplay" aria-live="polite">3:30 PM</span>
-                    </div>
-                    <button type="button" class="finish-step-btn" id="finishPlus" aria-label="15 minutes later">+15</button>
-                </div>
+                <span class="target-label">Finish by:</span>
+                <input type="time" class="time-input" id="finishTimeInput" value="15:30">
             </div>
         </div>
         <div class="pace-row">
